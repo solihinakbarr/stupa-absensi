@@ -40,7 +40,7 @@ const Siswa = () => {
     }
 
     const handleSubmit = async () => {
-        if (!form.nama || !form.kelas) return alert("Nama dan kelas wajib diisi")
+        if (!form.nama.trim() || !form.kelas.trim()) return alert("Nama dan kelas wajib diisi")
 
         if (isEdit) {
             await supabase.from("siswa").update({ nama: form.nama, kelas: form.kelas }).eq("id", form.id)
@@ -65,68 +65,88 @@ const Siswa = () => {
     }
 
     return (
-        <div className="max-w-7xl mx-auto p-4 text-sm md:text-[13px]">
-            <div className="flex items-center justify-between mb-4">
-                <h1 className="text-xl font-semibold text-gray-800">Data Siswa</h1>
+        <div className="max-w-7xl mx-auto p-4 text-sm md:text-[14px]">
+            <div className="flex items-center justify-between mb-5">
+                <h1 className="text-2xl font-semibold text-gray-800">Data Siswa</h1>
                 <button
-                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 text-xs rounded shadow"
                     onClick={() => openModal()}
+                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded shadow text-sm"
+                    aria-label="Tambah Siswa"
                 >
-                    <Plus size={14} />
+                    <Plus size={16} />
                     Tambah Siswa
                 </button>
             </div>
 
-            <div className="overflow-x-auto rounded shadow bg-white">
-                <table className="w-full table-auto text-xs border border-gray-200 border-collapse">
-                    <thead className="bg-gray-100">
+            <div className="overflow-x-auto rounded shadow bg-white border border-gray-200">
+                <table className="w-full table-auto text-sm border-collapse">
+                    <thead className="bg-indigo-50">
                         <tr>
-                            <th className="px-4 py-3 text-left font-semibold text-gray-600 border border-gray-200">#</th>
-                            <th className="px-4 py-3 text-left font-semibold text-gray-600 border border-gray-200">Nama</th>
-                            <th className="px-4 py-3 text-left font-semibold text-gray-600 border border-gray-200">Kelas</th>
-                            <th className="px-4 py-3 text-right font-semibold text-gray-600 border border-gray-200">Aksi</th>
+                            <th className="px-3 py-2 border border-gray-200 text-left font-semibold text-indigo-700 w-10">#</th>
+                            <th className="px-3 py-2 border border-gray-200 text-left font-semibold text-indigo-700 min-w-[140px]">Nama</th>
+                            <th className="px-3 py-2 border border-gray-200 text-left font-semibold text-indigo-700 min-w-[80px]">Kelas</th>
+                            <th className="px-3 py-2 border border-gray-200 text-right font-semibold text-indigo-700 w-28">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {siswaList.map((siswa, index) => (
-                            <tr key={siswa.id} className="hover:bg-gray-50">
-                                <td className="px-4 py-4 border border-gray-200">{index + 1}</td>
-                                <td className="px-4 py-4 border border-gray-200">{siswa.nama}</td>
-                                <td className="px-4 py-4 border border-gray-200">{siswa.kelas}</td>
-                                <td className="px-4 py-4 border border-gray-200">
-                                    <div className="flex justify-end items-center gap-2">
-                                        <button
-                                            onClick={() => openModal(siswa)}
-                                            className="w-8 h-8 bg-indigo-100 hover:bg-indigo-200 text-indigo-600 rounded flex items-center justify-center"
-                                        >
-                                            <Pencil size={14} />
-                                        </button>
-                                        <button
-                                            onClick={() => openDeleteModal(siswa.id)}
-                                            className="w-8 h-8 bg-red-100 hover:bg-red-200 text-red-600 rounded flex items-center justify-center"
-                                        >
-                                            <Trash2 size={14} />
-                                        </button>
-                                    </div>
+                        {loading ? (
+                            <tr>
+                                <td colSpan={4} className="py-6 text-center text-gray-500 italic">
+                                    Memuat data siswa...
                                 </td>
                             </tr>
-                        ))}
+                        ) : siswaList.length === 0 ? (
+                            <tr>
+                                <td colSpan={4} className="py-6 text-center text-gray-400 italic">
+                                    Tidak ada data siswa.
+                                </td>
+                            </tr>
+                        ) : (
+                            siswaList.map((siswa, index) => (
+                                <tr key={siswa.id} className="hover:bg-indigo-50 transition-colors">
+                                    <td className="px-3 py-3 border border-gray-200">{index + 1}</td>
+                                    <td className="px-3 py-3 border border-gray-200">{siswa.nama}</td>
+                                    <td className="px-3 py-3 border border-gray-200">{siswa.kelas}</td>
+                                    <td className="px-3 py-3 border border-gray-200 text-right">
+                                        <div className="inline-flex gap-2">
+                                            <button
+                                                onClick={() => openModal(siswa)}
+                                                className="w-8 h-8 bg-indigo-100 hover:bg-indigo-200 text-indigo-600 rounded flex items-center justify-center transition"
+                                                aria-label={`Edit ${siswa.nama}`}
+                                            >
+                                                <Pencil size={16} />
+                                            </button>
+                                            <button
+                                                onClick={() => openDeleteModal(siswa.id)}
+                                                className="w-8 h-8 bg-red-100 hover:bg-red-200 text-red-600 rounded flex items-center justify-center transition"
+                                                aria-label={`Hapus ${siswa.nama}`}
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
                     </tbody>
                 </table>
-
             </div>
 
             {/* Modal Tambah/Edit */}
             {showModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 transition-all duration-200 ease-in-out">
-                    <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5 animate-fade-in-down">
-                        <div className="flex justify-between items-center mb-3">
-                            <h2 className="text-base font-semibold text-gray-800">{isEdit ? "Edit" : "Tambah"} Siswa</h2>
-                            <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700">
-                                <X size={18} />
+                <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-6 animate-fade-in-down">
+                        <div className="flex justify-between items-center mb-4">
+                            <h2 className="text-lg font-semibold text-gray-800">{isEdit ? "Edit" : "Tambah"} Siswa</h2>
+                            <button
+                                onClick={() => setShowModal(false)}
+                                className="text-gray-500 hover:text-gray-700 transition"
+                                aria-label="Tutup modal"
+                            >
+                                <X size={20} />
                             </button>
                         </div>
-                        <div className="space-y-3">
+                        <div className="space-y-4">
                             <div>
                                 <label className="text-sm font-medium text-gray-700">Nama</label>
                                 <input
@@ -134,8 +154,9 @@ const Siswa = () => {
                                     name="nama"
                                     value={form.nama}
                                     onChange={handleFormChange}
-                                    className="w-full mt-1 px-3 py-2 border rounded focus:outline-none focus:ring focus:border-indigo-300 text-sm"
+                                    className="w-full mt-1 px-3 py-2 border rounded focus:outline-none focus:ring focus:border-indigo-400 text-sm"
                                     placeholder="Nama lengkap"
+                                    autoFocus
                                 />
                             </div>
                             <div>
@@ -145,14 +166,14 @@ const Siswa = () => {
                                     name="kelas"
                                     value={form.kelas}
                                     onChange={handleFormChange}
-                                    className="w-full mt-1 px-3 py-2 border rounded focus:outline-none focus:ring focus:border-indigo-300 text-sm"
+                                    className="w-full mt-1 px-3 py-2 border rounded focus:outline-none focus:ring focus:border-indigo-400 text-sm"
                                     placeholder="Contoh: 10A"
                                 />
                             </div>
                             <div className="text-right pt-2">
                                 <button
                                     onClick={handleSubmit}
-                                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded text-sm shadow"
+                                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded text-sm shadow transition"
                                 >
                                     Simpan
                                 </button>
@@ -165,24 +186,28 @@ const Siswa = () => {
             {/* Modal Hapus */}
             {showConfirmModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg shadow-lg max-w-sm w-full p-5">
-                        <div className="flex justify-between items-center mb-3">
-                            <h2 className="text-base font-semibold text-gray-800">Konfirmasi Hapus</h2>
-                            <button onClick={() => setShowConfirmModal(false)} className="text-gray-500 hover:text-gray-700">
-                                <X size={18} />
+                    <div className="bg-white rounded-lg shadow-lg max-w-sm w-full p-6">
+                        <div className="flex justify-between items-center mb-4">
+                            <h2 className="text-lg font-semibold text-gray-800">Konfirmasi Hapus</h2>
+                            <button
+                                onClick={() => setShowConfirmModal(false)}
+                                className="text-gray-500 hover:text-gray-700 transition"
+                                aria-label="Tutup modal"
+                            >
+                                <X size={20} />
                             </button>
                         </div>
                         <p className="text-sm text-gray-600 mb-6">Apakah kamu yakin ingin menghapus siswa ini?</p>
-                        <div className="flex justify-end space-x-3">
+                        <div className="flex justify-end gap-3">
                             <button
                                 onClick={() => setShowConfirmModal(false)}
-                                className="px-4 py-2 text-sm rounded bg-gray-200 hover:bg-gray-300"
+                                className="px-5 py-2 text-sm rounded bg-gray-200 hover:bg-gray-300 transition"
                             >
                                 Batal
                             </button>
                             <button
                                 onClick={confirmDelete}
-                                className="px-4 py-2 text-sm rounded bg-red-600 text-white hover:bg-red-700"
+                                className="px-5 py-2 text-sm rounded bg-red-600 text-white hover:bg-red-700 transition"
                             >
                                 Hapus
                             </button>
@@ -192,8 +217,7 @@ const Siswa = () => {
             )}
 
             {/* Animasi */}
-            <style>
-                {`
+            <style>{`
         .animate-fade-in-down {
           animation: fadeInDown 0.3s ease-out;
         }
@@ -207,11 +231,9 @@ const Siswa = () => {
             transform: translateY(0);
           }
         }
-      `}
-            </style>
+      `}</style>
         </div>
     )
-
 }
 
 export default Siswa

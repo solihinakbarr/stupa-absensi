@@ -1,14 +1,11 @@
-// components/ProtectedRoute.jsx
+import React from 'react'
 import { Navigate } from 'react-router-dom'
 
 const ProtectedRoute = ({ children }) => {
-    const user = localStorage.getItem('user')
-
+    const user = sessionStorage.getItem('user')
     if (!user) {
-        // Kalau belum login, redirect ke halaman login
         return <Navigate to="/" replace />
     }
-
     return children
 }
 

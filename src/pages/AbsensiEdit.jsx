@@ -1,71 +1,72 @@
-import React, { useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
-import { supabase } from "../lib/supabase"
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { supabase } from "../lib/supabase";
+import toast from "react-hot-toast";
 
 const AbsensiEdit = () => {
-    const { tanggal } = useParams()
-    const [siswaList, setSiswaList] = useState([])
-    const [statusMap, setStatusMap] = useState({})
-    const [loading, setLoading] = useState(true)
-    const navigate = useNavigate()
+    const { tanggal } = useParams();
+    const [siswaList, setSiswaList] = useState([]);
+    const [statusMap, setStatusMap] = useState({});
+    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
 
     useEffect(() => {
-        fetchData()
-    }, [])
+        fetchData();
+    }, []);
 
     const fetchData = async () => {
-        setLoading(true)
+        setLoading(true);
 
-        const { data: siswaData, error: siswaError } = await supabase.from("siswa").select("*")
+        const { data: siswaData, error: siswaError } = await supabase
+            .from("siswa")
+            .select("*")
+            .order("nama", { ascending: true });
+
         const { data: absensiData, error: absensiError } = await supabase
             .from("absensi")
             .select("*")
-            .eq("tanggal", tanggal)
+            .eq("tanggal", tanggal);
 
         if (siswaError || absensiError) {
-            console.error("Gagal ambil data:", siswaError || absensiError)
-            return
+            console.error("Gagal ambil data:", siswaError || absensiError);
+            toast.error("Gagal memuat data");
+            setLoading(false);
+            return;
         }
 
-        const initialStatus = {}
+        const initialStatus = {};
         siswaData.forEach((s) => {
-            const record = absensiData.find((a) => a.siswa_id === s.id)
-            initialStatus[s.id] = record ? record.status : "Hadir"
-        })
+            const record = absensiData.find((a) => a.siswa_id === s.id);
+            initialStatus[s.id] = record ? record.status : "Hadir";
+        });
 
-        setSiswaList(siswaData)
-        setStatusMap(initialStatus)
-        setLoading(false)
-    }
+        setSiswaList(siswaData);
+        setStatusMap(initialStatus);
+        setLoading(false);
+    };
 
     const handleSubmit = async (e) => {
-        e.preventDefault()
+        e.preventDefault();
 
-        const updates = await Promise.all(
-            siswaList.map(async (siswa) => {
-                const status = statusMap[siswa.id]
-                const { data: existing } = await supabase
-                    .from("absensi")
-                    .select("id")
-                    .eq("tanggal", tanggal)
-                    .eq("siswa_id", siswa.id)
-                    .single()
+        const payload = siswaList.map((siswa) => ({
+            tanggal,
+            siswa_id: siswa.id,
+            status: statusMap[siswa.id],
+        }));
 
-                if (existing) {
-                    return supabase
-                        .from("absensi")
-                        .update({ status })
-                        .eq("id", existing.id)
-                } else {
-                    return supabase
-                        .from("absensi")
-                        .insert([{ tanggal, siswa_id: siswa.id, status }])
-                }
-            })
-        )
+        const { error } = await supabase
+            .from("absensi")
+            .upsert(payload, { onConflict: "tanggal,siswa_id" });
 
-        navigate("/absensi")
-    }
+        if (error) {
+            console.error("Gagal menyimpan absensi:", error);
+            toast.error("❌ Gagal menyimpan absensi!");
+            return;
+        }
+
+        toast.success("✅ Data absensi berhasil disimpan!");
+        setTimeout(() => navigate("/absensi"), 1000); // delay biar toast sempat tampil
+    };
 
     return (
         <div className="max-w-7xl mx-auto p-4 mt-4 bg-white shadow rounded">
@@ -86,21 +87,23 @@ const AbsensiEdit = () => {
                                     <p className="text-sm text-gray-500">Kelas {siswa.kelas}</p>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
-                                    {["Hadir", "Izin", "Sakit", "Alfa", "Dispen", "PKL"].map((status) => (
-                                        <label key={status} className="text-sm">
-                                            <input
-                                                type="radio"
-                                                name={`status-${siswa.id}`}
-                                                value={status}
-                                                checked={statusMap[siswa.id] === status}
-                                                onChange={() =>
-                                                    setStatusMap({ ...statusMap, [siswa.id]: status })
-                                                }
-                                                className="mr-1"
-                                            />
-                                            {status}
-                                        </label>
-                                    ))}
+                                    {["Hadir", "Izin", "Sakit", "Alfa", "Dispen", "PKL"].map(
+                                        (status) => (
+                                            <label key={status} className="text-sm">
+                                                <input
+                                                    type="radio"
+                                                    name={`status-${siswa.id}`}
+                                                    value={status}
+                                                    checked={statusMap[siswa.id] === status}
+                                                    onChange={() =>
+                                                        setStatusMap({ ...statusMap, [siswa.id]: status })
+                                                    }
+                                                    className="mr-1"
+                                                />
+                                                {status}
+                                            </label>
+                                        )
+                                    )}
                                 </div>
                             </div>
                         ))}
@@ -124,7 +127,7 @@ const AbsensiEdit = () => {
                 </form>
             )}
         </div>
-    )
-}
+    );
+};
 
-export default AbsensiEdit
+export default AbsensiEdit;

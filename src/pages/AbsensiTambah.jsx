@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { supabase } from "../lib/supabase"
 import { useNavigate } from "react-router-dom"
+import toast from "react-hot-toast"
 
 const AbsensiTambah = () => {
     const [siswaList, setSiswaList] = useState([])
@@ -16,6 +17,7 @@ const AbsensiTambah = () => {
         const { data, error } = await supabase.from("siswa").select("*")
         if (error) {
             console.error("Gagal ambil data siswa:", error.message)
+            toast.error("Gagal mengambil data siswa")
         } else {
             setSiswaList(data)
             const defaultStatus = {}
@@ -30,7 +32,7 @@ const AbsensiTambah = () => {
         e.preventDefault()
 
         if (!tanggal) {
-            alert("Tanggal wajib diisi.")
+            toast.error("Tanggal wajib diisi")
             return
         }
 
@@ -44,9 +46,10 @@ const AbsensiTambah = () => {
 
         if (error) {
             console.error("Gagal simpan absensi:", error.message)
-            alert("Gagal simpan absensi. Silakan coba lagi.")
+            toast.error("Gagal menyimpan absensi")
         } else {
-            navigate("/absensi")
+            toast.success("Absensi berhasil disimpan")
+            setTimeout(() => navigate("/absensi"), 1500) // Delay biar toast sempat tampil
         }
     }
 

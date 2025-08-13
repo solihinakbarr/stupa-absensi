@@ -1,4 +1,5 @@
 import React from "react"
+import { Toaster } from "react-hot-toast";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom"
 
 import Header from './components/Header'
@@ -21,6 +22,7 @@ function Layout() {
 
   return (
     <div className="flex flex-col min-h-screen">
+      <Toaster position="top-right" />
       {/* Header hanya tampil jika bukan halaman login/register */}
       {!isLoginOrRegister && <Header />}
 

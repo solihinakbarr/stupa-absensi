@@ -1,14 +1,11 @@
-// components/RedirectIfLoggedIn.jsx
+import React from 'react'
 import { Navigate } from 'react-router-dom'
 
 const RedirectIfLoggedIn = ({ children }) => {
-    const user = localStorage.getItem('user')
-
+    const user = sessionStorage.getItem('user')
     if (user) {
-        // Kalau sudah login, redirect ke dashboard
         return <Navigate to="/dashboard" replace />
     }
-
     return children
 }
 
